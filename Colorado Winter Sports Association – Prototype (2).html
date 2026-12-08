@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Colorado Winter Sports Association – Prototype</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f1f7fd;--surface:#fff;--ink:#10243a;--muted:#56708a;--line:#cfdcea;--brand:#1e5aa8;--brand-ink:#fff;--accent:#c62f3b;--err:#b3261e;--ok:#1e5aa8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1624;--surface:#132338;--ink:#eaf2fb;--muted:#9db3c9;--line:#264059;--brand:#6cb2f0;--brand-ink:#06182a;--accent:#ff6b78;--err:#ff8a80;--ok:#6cb2f0}}
+:root[data-theme="dark"]{--bg:#0c1624;--surface:#132338;--ink:#eaf2fb;--muted:#9db3c9;--line:#264059;--brand:#6cb2f0;--brand-ink:#06182a;--accent:#ff6b78;--err:#ff8a80;--ok:#6cb2f0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Iowan Old Style",serif}
+h1,h2,h3,button,input,select,textarea,label,nav,.sans,table{font-family:"Trebuchet MS","Segoe UI",Helvetica,Arial,sans-serif}
+header{background:var(--surface);border-bottom:4px solid var(--accent);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.bar{max-width:1100px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:700 17px/1.1 "Trebuchet MS",sans-serif;color:var(--brand);cursor:pointer;border:0;background:none;padding:0;text-align:left}
+nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+nav button{background:none;border:0;color:var(--ink);padding:8px 11px;border-radius:6px;font-size:14px;cursor:pointer}
+nav button:hover{background:var(--bg)}
+nav button.on{background:var(--brand);color:var(--brand-ink)}
+main{max-width:1100px;margin:auto;padding:28px 20px 60px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.15;margin:0 0 12px}
+h2{font-size:22px;margin:0 0 12px}
+p.lead{font-size:18px;color:var(--muted);max-width:62ch}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:8px;padding:11px 20px;font-size:15px;font-weight:700;cursor:pointer;margin:0 6px 8px 0}
+.btn.alt{background:none;color:var(--brand);border:2px solid var(--brand)}
+.btn.red{background:var(--accent);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav button:focus-visible,.tier:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero{padding:30px 0 20px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.tier{background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:18px;text-align:left;font:inherit;color:inherit;cursor:default;display:block;width:100%}
+.tier h3{margin:0;font-size:20px}
+.tier .fee{font:700 30px "Trebuchet MS",sans-serif;margin:6px 0 2px}
+.tier .fee small{font-size:14px;font-weight:400;color:var(--muted)}
+.tier ul{padding-left:18px;margin:10px 0 0;font-size:15px}
+.tier.pick{cursor:pointer}.tier.pick:hover{border-color:var(--brand)}
+.tier.sel{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.tier.bronze{border-top:6px solid #c62f3b}.tier.silver{border-top:6px solid #9fb6cc}.tier.gold{border-top:6px solid #4d8fd6}.tier.platinum{border-top:6px solid #1e3f73}
+.tier.opp{border-top:6px solid var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:20px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;font-size:15px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea{min-height:130px;resize:vertical}
+input[type=checkbox],input[type=radio]{width:auto;margin-right:8px}
+.chk{display:flex;align-items:center;font-weight:400;font-family:"Trebuchet MS",sans-serif;margin:6px 0}
+input.bad,select.bad,textarea.bad{border-color:var(--err);border-width:2px}
+.msg{color:var(--err);font-size:13px;min-height:18px;margin:2px 0 0;font-family:"Trebuchet MS",sans-serif}
+.summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.total{font:700 28px "Trebuchet MS",sans-serif;color:var(--brand)}
+.banner{background:var(--err);color:#fff;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-family:"Trebuchet MS",sans-serif}
+.ok{border-left:6px solid var(--ok)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0}
+dt{color:var(--muted)}dd{margin:0;font-weight:700}
+.note{font-size:13px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+.pill{display:inline-block;font:700 12px "Trebuchet MS",sans-serif;padding:3px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.steps{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;font:13px "Trebuchet MS",sans-serif}
+.steps span{padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.steps span.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:700}
+.scroll{overflow-x:auto}
+.stat{background:var(--bg);border-radius:8px;padding:12px 14px}.stat b{display:block;font:700 26px "Trebuchet MS",sans-serif;color:var(--brand)}
+.bar-row{display:flex;align-items:center;gap:10px;margin:6px 0;font:13px "Trebuchet MS",sans-serif}
+.bar-row i{display:block;height:14px;background:var(--brand);border-radius:3px}
+.nlprev{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;color:#10243a;max-width:680px}
+.nlprev .hd{padding:18px 22px;color:#fff;font:700 22px "Trebuchet MS",sans-serif}
+.nlprev .bd{padding:18px 22px}.nlprev img{max-width:100%;border-radius:6px;margin-bottom:12px}
+.nlprev.two .bd .txt{columns:2;column-gap:24px}
+.email{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:14px 16px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){main{animation:in .25s ease-out}@keyframes in{from{opacity:.4}to{opacity:1}}}
+.heroimg{position:relative;border-radius:14px;overflow:hidden;min-height:430px;margin-bottom:24px;background:#12305a}
+.heroimg .sc{position:absolute;inset:0}
+.heroimg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,30,60,.85),rgba(10,30,60,0) 68%)}
+.overlay{position:relative;z-index:2;padding:48px 40px;max-width:620px;color:#fff}
+.overlay h1{color:#fff;font-size:clamp(30px,5vw,48px)}
+.overlay p{font-size:18px;color:#e6f0fb}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:2px solid #fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:34px}
+.stats .stat{background:var(--surface);border:1px solid var(--line)}
+.sec{margin:38px 0 14px}
+.cimg{height:150px;border-radius:8px;overflow:hidden;margin-bottom:12px}
+.fcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.fcard h3{margin:4px 0 8px;font-size:19px}
+.fcard p{margin:0 0 10px;color:var(--muted);font-size:15px}
+.mini{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.mini:hover{border-color:var(--brand)}
+.date{min-width:56px;text-align:center;background:var(--brand);color:var(--brand-ink);border-radius:8px;padding:6px 4px;font:700 12px "Trebuchet MS",sans-serif}
+.date b{display:block;font-size:24px;line-height:1.1}
+.quote{background:var(--surface);border-left:5px solid var(--accent);border-radius:8px;padding:16px 18px;margin:0}
+.quote p{margin:0 0 8px;font-style:italic}.quote cite{font:14px "Trebuchet MS",sans-serif;color:var(--muted)}
+.band{background:var(--brand);color:var(--brand-ink);border-radius:14px;padding:30px;margin-top:38px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.band h2{margin:0 0 4px}.band p{margin:0}
+.band .btn{background:var(--surface);color:var(--brand)}.band .btn.red{background:var(--accent);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 15px;border-radius:99px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.evc{padding:14px;margin:0}.evc h3{margin:6px 0 2px;font-size:19px}
+.evb{display:flex;gap:14px;align-items:flex-start}
+.meta{margin:2px 0;font-size:14px;color:var(--muted)}
+.tl{list-style:none;padding:0;margin:0;border-left:3px solid var(--line)}
+.tl li{padding:0 0 18px 20px;position:relative}
+.tl li::before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
+.tl b{font-family:"Trebuchet MS",sans-serif;color:var(--brand)}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:flex;align-items:center;justify-content:center;font:700 20px "Trebuchet MS",sans-serif;margin-bottom:8px}
+.authcard{max-width:440px;margin:10px auto}
+.authcard .lnk,.lnk{background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;font-size:14px;padding:0}
+.spin{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+footer{border-top:1px solid var(--line);background:var(--surface);margin-top:30px}
+footer div{max-width:1100px;margin:auto;padding:22px 20px;font:14px "Trebuchet MS",sans-serif;color:var(--muted);display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:700px){.heroimg::after{background:rgba(10,30,60,.62)}.overlay{padding:32px 22px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <button class="logo" onclick="go('home')" aria-label="Colorado Winter Sports Association home">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="var(--brand)"/><circle cx="30" cy="11" r="3.2" fill="#ff6b78"/><path d="M4 32 15 12l5 9 4-6 12 17z" fill="#fff"/><path d="M15 12l-3.6 6.5 2.3-1.3 1.3 1.6 1.3-1.6 2.3 1.3z" fill="#bcd9f5"/></svg>
+    <span>Colorado Winter<br>Sports Association</span>
+  </button>
+  <nav id="nav"></nav>
+</div></header>
+<main id="app"></main>
+
+<footer><div><span>Colorado Winter Sports Association<br>1200 Summit Way, Suite 300, Denver, CO 80202 (sample address)</span><span>hello@cwsa.example<br>(303) 555-0142</span></div></footer>
+<script>
+var TIERS=[
+ {id:'bronze',name:'Bronze',fee:150,perks:['Member directory listing','Monthly newsletter','Member pricing on events']},
+ {id:'silver',name:'Silver',fee:300,perks:['Everything in Bronze','Two event passes per year','Access to member resources library']},
+ {id:'gold',name:'Gold',fee:600,perks:['Everything in Silver','Five event passes per year','Featured listing on the website']},
+ {id:'platinum',name:'Platinum',fee:1200,perks:['Everything in Gold','Unlimited event passes','Sponsor recognition and legislative briefings']}];
+var OPPS=[
+ {id:'social',name:'Social media spotlight',desc:'A featured post on the association’s social channels.',req:['One high-resolution image (JPG or PNG)','Promotional blurb of 50 words or fewer','Preferred posting dates'],extra:'Promotional blurb'},
+ {id:'guide',name:'Winter season guide listing',desc:'A listing in the annual Colorado winter season guide.',req:['Logo file','Description of 40 words or fewer','Website address'],extra:'Listing description'},
+ {id:'email',name:'Joint email feature',desc:'A spot in the shared promotional email sent to the public list.',req:['Offer details and dates','One banner image (600 px wide)'],extra:'Offer details'},
+ {id:'expo',name:'Winter Expo shared booth',desc:'Space in the association’s shared booth at the Winter Expo.',req:['On-site staffing contact','List of products or services to show'],extra:'Products or services to show'}];
+var COUNTS={bronze:48,silver:31,gold:17,platinum:9};
+var state={page:'home',role:null,tier:null,member:null,form:{},errors:{},banner:false,
+  apps:[],sm:null,newsletters:[{title:'October news: early-season snow outlook',date:'October 29, 2026',count:105},{title:'September news: resort hiring season',date:'August 30, 2026',count:102}],
+  nl:null,saved:[],lf:{},evFilter:'All',evOpen:null,evReg:{},loginRole:'member',rep:{type:'Membership',from:'2026-09-01',to:'2026-11-30',result:null}};
+var $=function(s){return document.querySelector(s)};
+function money(n){return '$'+n.toLocaleString('en-US')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function collect(o){document.querySelectorAll('#app [name]').forEach(function(el){if(el.type==='file'||el.type==='checkbox'||el.type==='radio')return;o[el.name]=el.value})}
+function fld(o,n,l,t,a){a=a||{};var v=o[n]||'',bad=state.errors[n]?'bad':'';
+ var ctl=t==='textarea'?'<textarea id="'+n+'" name="'+n+'" class="'+bad+'">'+esc(v)+'</textarea>'
+  :'<input id="'+n+'" name="'+n+'" type="'+(t||'text')+'" value="'+esc(v)+'" class="'+bad+'" '+(a.attrs||'')+'>';
+ return '<div'+(a.full?' style="grid-column:1/-1"':'')+'><label for="'+n+'">'+l+'</label>'+ctl+'<p class="msg">'+(state.errors[n]||'')+'</p></div>'}
+function today(){return new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}
+function stepbar(list,i){return '<div class="steps">'+list.map(function(s,k){return '<span class="'+(k===i?'on':'')+'">'+s+'</span>'}).join('')+'</div>'}
+function need(role){if(state.role!==role){go('login');return false}return true}
+
+function go(p){state.page=p;state.errors={};state.banner=false;render();window.scrollTo(0,0)}
+function renderNav(){
+ var p=state.page,items=[['home','Home'],['membership','Membership'],['events','Events'],['about','About']];
+ if(state.role==='member')items.push(['account','My account']);
+ if(state.role==='staff'){items.push(['staff','Staff dashboard'],['nl-list','Newsletters'],['reports','Reports'])}
+ var grp={'um-pick':'account','um-review':'account','um-done':'account','la-home':'account','la-vote':'account','la-sub':'account','la-done':'account','la-admin':'staff','login-form':'login',register:'membership',confirm:'account','sm-list':'account','sm-apply':'account','sm-review':'account','sm-done':'account','nl-edit':'nl-list','nl-preview':'nl-list','nl-dist':'nl-list','nl-done':'nl-list'};
+ var cur=grp[p]||p;
+ var h=items.map(function(i){return '<button class="'+(cur===i[0]?'on':'')+'" onclick="go(\''+i[0]+'\')">'+i[1]+(i[0]==='account'&&state.role==='member'?'':'')+'</button>'}).join('');
+ h+=state.role?'<button onclick="logout()">Log out</button>':'<button class="'+(p==='login'?'on':'')+'" onclick="go(\'login\')">Log in</button>';
+ $('#nav').innerHTML=h}
+function logout(){state.role=null;go('home')}
+function tierCard(t,pick){return '<'+(pick?'button type="button" aria-pressed="'+(state.tier===t.id)+'"':'div')+' class="tier '+t.id+(pick?' pick':'')+(state.tier===t.id?' sel':'')+'"'+(pick?' onclick="chooseTier(\''+t.id+'\')"':'')+'><h3>'+t.name+'</h3><div class="fee">'+money(t.fee)+' <small>per year</small></div><ul>'+t.perks.map(function(p){return '<li>'+p+'</li>'}).join('')+'</ul></'+(pick?'button':'div')+'>'}
+
+/* ---------- Use case 1: Online Membership Registration ---------- */
+function pMembership(){return '<h1>Membership</h1><p class="lead">Choose the level that fits your organization. Fees are annual.</p><div class="grid" style="margin:22px 0">'+TIERS.map(function(t){return tierCard(t,false)}).join('')+'</div><button class="btn" onclick="go(\'register\')">Become a Member</button>'}
+function chooseTier(id){collect(state.form);state.tier=id;state.errors.tier='';render()}
+function pRegister(){var t=TIERS.filter(function(x){return x.id===state.tier})[0],f=state.form;
+ var types=['Ski resort','Ski or snowboard club','Outfitter or guide service','Equipment retailer','Non-profit organization','Government agency','Other'];
+ var h='<h1>Membership registration</h1><p class="lead">Tell us about your organization, choose a level, and pay to create your member account.</p>';
+ if(state.banner)h+='<div class="banner" role="alert">Some required fields are missing or incorrect. Fix the highlighted fields and select Register again.</div>';
+ h+='<form id="reg" onsubmit="return false" novalidate><div class="card"><h2>Organization</h2><div class="row">'+fld(f,'org','Organization name')
+  +'<div><label for="otype">Organization type</label><select id="otype" name="otype" class="'+(state.errors.otype?'bad':'')+'"><option value="">Select a type</option>'+types.map(function(x){return '<option'+(f.otype===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select><p class="msg">'+(state.errors.otype||'')+'</p></div></div></div>'
+  +'<div class="card"><h2>Primary contact</h2><div class="row">'+fld(f,'contact','Contact name')+fld(f,'email','Email','email')+fld(f,'phone','Phone number','tel')+'</div></div>'
+  +'<div class="card"><h2>Mailing address</h2><div class="row">'+fld(f,'street','Street address')+fld(f,'city','City')+fld(f,'state','State or province')+fld(f,'zip','ZIP or postal code')+'</div></div>'
+  +'<div class="card"><h2>Account</h2><div class="row">'+fld(f,'user','Username')+fld(f,'pass','Password (8+ characters)','password')+'</div></div>'
+  +'<div class="card"><h2>Membership level</h2><div class="grid">'+TIERS.map(function(x){return tierCard(x,true)}).join('')+'</div><p class="msg" style="margin-top:10px">'+(state.errors.tier||'')+'</p></div>'
+  +'<div class="card"><h2>Payment</h2><div class="summary"><div><div class="sans">Registration fee'+(t?' – '+t.name:'')+'</div><div style="color:var(--muted);font-size:14px">Billed once per year</div></div><div class="total">'+(t?money(t.fee):'Select a level')+'</div></div><div class="row">'+fld(f,'cname','Name on card')+fld(f,'card','Card number')+fld(f,'exp','Expiration (MM/YY)')+fld(f,'cvv','CVV')+'</div><p style="font-size:13px;color:var(--muted)">Prototype only: use any values, e.g. 4242 4242 4242 4242, 12/30, 123. No payment is processed.</p></div>'
+  +'<button class="btn" onclick="submitReg()">Register'+(t?' and pay '+money(t.fee):'')+'</button><button class="btn alt" onclick="go(\'membership\')">Back to membership</button></form>';return h}
+function validateReg(){collect(state.form);var f=state.form,e={};function req(k,m){if(!(f[k]||'').trim())e[k]=m}
+ req('org','Enter your organization’s name');req('otype','Select an organization type');req('contact','Enter a contact name');req('street','Enter a street address');req('city','Enter a city');req('state','Enter a state or province');req('zip','Enter a ZIP or postal code');req('user','Choose a username');req('pass','Choose a password');req('cname','Enter the name on the card');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email||''))e.email='Enter a valid email, like name@example.org';
+ if(!/^[\d\s().+-]{7,}$/.test(f.phone||''))e.phone='Enter a valid phone number (digits only)';
+ if(!e.pass&&f.pass.length<8)e.pass='Use at least 8 characters';
+ if(!e.zip&&!/^[A-Za-z0-9 -]{3,10}$/.test(f.zip))e.zip='Enter a valid postal code';
+ if(!/^\d{13,19}$/.test((f.card||'').replace(/\s/g,'')))e.card='Card number must be 13–19 digits';
+ if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test(f.exp||''))e.exp='Use MM/YY';
+ if(!/^\d{3,4}$/.test(f.cvv||''))e.cvv='CVV is 3 or 4 digits';
+ if(!state.tier)e.tier='Select a membership level';return e}
+function submitReg(){var e=validateReg();state.errors=e;
+ if(Object.keys(e).length){state.banner=true;render();var b=document.querySelector('.bad');if(b)b.focus();return}
+ var t=TIERS.filter(function(x){return x.id===state.tier})[0],f=state.form;
+ state.member={org:f.org,otype:f.otype,contact:f.contact,email:f.email,user:f.user,tier:t,last4:f.card.replace(/\s/g,'').slice(-4),id:'CWSA-'+(10000+Math.floor(Math.random()*89999)),date:today()};
+ state.role='member';go('confirm')}
+function pConfirm(){var m=state.member;return '<div class="card ok"><h1>Welcome to the Colorado Winter Sports Association, '+esc(m.org)+'.</h1><p class="lead">Your registration is complete and your account is active. A confirmation was sent to '+esc(m.email)+'.</p><dl><dt>Member ID</dt><dd>'+m.id+'</dd><dt>Membership level</dt><dd>'+m.tier.name+'</dd><dt>Amount paid</dt><dd>'+money(m.tier.fee)+' (card ending '+m.last4+')</dd><dt>Date</dt><dd>'+m.date+'</dd><dt>Username</dt><dd>'+esc(m.user)+'</dd></dl><p style="margin-top:20px"><button class="btn" onclick="go(\'account\')">Go to my account</button></p></div><p class="note">Post conditions shown: registration stored in the Member database; member is logged in with an active account.</p>'}
+
+function pAccount(){if(!need('member'))return '';var m=state.member;
+ var h='<h1>My account</h1><div class="card"><p><span class="dot"></span><b>Active member</b> – signed in as '+esc(m.user)+'</p><dl><dt>Organization</dt><dd>'+esc(m.org)+'</dd><dt>Type</dt><dd>'+esc(m.otype)+'</dd><dt>Primary contact</dt><dd>'+esc(m.contact)+'</dd><dt>Level</dt><dd>'+m.tier.name+'</dd><dt>Member ID</dt><dd>'+m.id+'</dd></dl></div>'
+ +'<div class="card"><h2>Shared marketing</h2><p>Apply to promote your organization through association channels.</p><button class="btn" onclick="smStart()">Shared Marketing</button></div>'
+ +'<div class="card"><h2>Membership</h2><p>Current level: <b>'+m.tier.name+'</b> ('+money(m.tier.fee)+' per year)</p><button class="btn" onclick="umStart()">Update Membership</button></div>'
+ +'<div class="card"><h2>Legislative advocacy</h2><p>Vote on legislative priorities and submit policy concerns.</p><button class="btn" onclick="go(\'la-home\')">Legislative Advocacy</button></div>'
+ +'<div class="card"><h2>My applications</h2>'+(state.apps.length?'<div class="scroll"><table><tr><th>Reference</th><th>Opportunity</th><th>Submitted</th><th>Status</th></tr>'+state.apps.map(function(a){return '<tr><td>'+a.ref+'</td><td>'+esc(a.opp.name)+'</td><td>'+a.date+'</td><td><span class="pill">Awaiting staff review</span></td></tr>'}).join('')+'</table></div>':'<p style="color:var(--muted)">No applications yet. Select Shared Marketing to apply.</p>')+'</div>'
+ +'<button class="btn alt" onclick="resetProto()">Reset prototype</button>';return h}
+
+/* ---------- Use case 2: Apply for Shared Marketing ---------- */
+var SMSTEPS=['Choose opportunity','Application','Review','Confirmation'];
+function smStart(){state.sm={opp:null,f:{},files:[],confirm:false};go('sm-list')}
+function pSmList(){if(!need('member'))return '';return stepbar(SMSTEPS,0)+'<h1>Shared marketing opportunities</h1><p class="lead">Select an opportunity to see what it includes and what you need to apply.</p><div class="grid">'+OPPS.map(function(o){return '<button type="button" class="tier opp pick" onclick="smPick(\''+o.id+'\')"><h3>'+o.name+'</h3><p style="margin:8px 0 0">'+o.desc+'</p></button>'}).join('')+'</div><p style="margin-top:18px"><button class="btn alt" onclick="go(\'account\')">Back to my account</button></p>'}
+function smPick(id){state.sm.opp=OPPS.filter(function(o){return o.id===id})[0];var m=state.member;state.sm.f={title:'',extra:'',start:'',cname:m.contact,cemail:m.email};state.sm.files=[];go('sm-apply')}
+function smFile(el){state.sm.files=Array.prototype.map.call(el.files,function(f){return f.name});$('#fl').textContent=state.sm.files.length?state.sm.files.join(', '):'No files chosen';state.errors.files=''; $('#fe').textContent=''}
+function pSmApply(){if(!need('member')||!state.sm||!state.sm.opp)return state.role?pSmList():'';var o=state.sm.opp,f=state.sm.f;
+ return stepbar(SMSTEPS,1)+'<h1>Apply: '+o.name+'</h1>'+(state.banner?'<div class="banner" role="alert">Some required fields are missing. Fix the highlighted fields and select Review application again.</div>':'')
+ +'<div class="card"><h2>Participation requirements</h2><p>'+o.desc+'</p><ul>'+o.req.map(function(r){return '<li>'+r+'</li>'}).join('')+'</ul></div>'
+ +'<form onsubmit="return false" novalidate><div class="card"><h2>Your submission</h2><div class="row">'+fld(f,'title','Campaign title')+fld(f,'start','Preferred start date','date')+fld(f,'cname','Contact name')+fld(f,'cemail','Contact email','email')+fld(f,'extra',o.extra,'textarea',{full:true})+'</div>'
+ +'<label for="files">Files</label><input id="files" type="file" multiple onchange="smFile(this)" class="'+(state.errors.files?'bad':'')+'"><p style="margin:4px 0;font-size:14px" class="sans">Chosen: <span id="fl">'+(state.sm.files.length?esc(state.sm.files.join(', ')):'No files chosen')+'</span></p><p class="msg" id="fe">'+(state.errors.files||'')+'</p></div>'
+ +'<button class="btn" onclick="smReview()">Review application</button><button class="btn alt" onclick="go(\'sm-list\')">Back to opportunities</button></form>'}
+function smReview(){var f=state.sm.f;collect(f);var e={};
+ if(!f.title.trim())e.title='Enter a campaign title';if(!f.start)e.start='Choose a preferred start date';if(!f.cname.trim())e.cname='Enter a contact name';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.cemail||''))e.cemail='Enter a valid email';if(!f.extra.trim())e.extra='This field is required';
+ if(!state.sm.files.length)e.files='Attach at least one file';
+ state.errors=e;if(Object.keys(e).length){state.banner=true;render();var b=document.querySelector('.bad');if(b)b.focus();return}
+ go('sm-review')}
+function pSmReview(){if(!need('member')||!state.sm||!state.sm.opp)return '';var s=state.sm,f=s.f;
+ return stepbar(SMSTEPS,2)+'<h1>Review your application</h1><div class="card"><dl><dt>Opportunity</dt><dd>'+s.opp.name+'</dd><dt>Campaign title</dt><dd>'+esc(f.title)+'</dd><dt>Preferred start</dt><dd>'+esc(f.start)+'</dd><dt>Contact</dt><dd>'+esc(f.cname)+' ('+esc(f.cemail)+')</dd><dt>'+s.opp.extra+'</dt><dd>'+esc(f.extra)+'</dd><dt>Files</dt><dd>'+esc(s.files.join(', '))+'</dd></dl></div>'
+ +'<label class="chk"><input type="checkbox" id="cf" '+(s.confirm?'checked':'')+' onchange="state.sm.confirm=this.checked;$(\'#ce\').textContent=\'\'"> I confirm this information is accurate and ready for staff review.</label><p class="msg" id="ce"></p>'
+ +'<button class="btn" onclick="smSubmit()">Submit application</button><button class="btn alt" onclick="go(\'sm-apply\')">Edit application</button>'}
+function smSubmit(){if(!state.sm.confirm){$('#ce').textContent='Confirm the information is accurate to submit';return}
+ var s=state.sm;state.sm.done={ref:'SM-'+(2000+Math.floor(Math.random()*8000)),date:today(),opp:s.opp,f:s.f,files:s.files};
+ state.apps.push(state.sm.done);go('sm-done')}
+function pSmDone(){if(!need('member')||!state.sm||!state.sm.done)return '';var d=state.sm.done,m=state.member;
+ return stepbar(SMSTEPS,3)+'<div class="card ok"><h1>Application submitted</h1><p class="lead">Your application is recorded and waiting for CWSA staff review.</p><dl><dt>Reference</dt><dd>'+d.ref+'</dd><dt>Opportunity</dt><dd>'+d.opp.name+'</dd><dt>Submitted</dt><dd>'+d.date+'</dd></dl></div>'
+ +'<div class="card"><h2>Confirmation email sent to '+esc(m.email)+'</h2><div class="email"><b>Subject:</b> We received your shared marketing application ('+d.ref+')<br><br>Hi '+esc(m.contact)+',<br>Thanks for applying for “'+esc(d.opp.name)+'”. Our staff will review your application and follow up by email.<br><br>Colorado Winter Sports Association</div></div>'
+ +'<button class="btn" onclick="go(\'account\')">Back to my account</button><p class="note">Post conditions shown: the application is linked to the member’s account and stored in the marketing database for staff review.</p>'}
+
+/* ---------- Staff dashboard ---------- */
+function pStaff(){if(!need('staff'))return '';return '<h1>Staff dashboard</h1><p class="lead">Signed in as CWSA staff.</p><div class="grid"><div class="card"><h2>Newsletter management</h2><p>Create and send the monthly newsletter.</p><button class="btn" onclick="go(\'nl-list\')">Newsletter Management</button></div><div class="card"><h2>Reports</h2><p>View membership, lobbying, and marketing reports.</p><button class="btn" onclick="go(\'reports\')">Open reports</button></div><div class="card"><h2>Legislative review</h2><p>See aggregated votes and member submissions.</p><button class="btn" onclick="go(\'la-admin\')">Review advocacy</button></div></div>'}
+
+/* ---------- Use case 3: Create and Send Newsletter ---------- */
+var NLSTEPS=['Write','Preview','Choose recipients','Sent'];
+function pNlList(){if(!need('staff'))return '';return '<h1>Newsletter management</h1><p class="lead">It’s almost the 1st: time for the monthly newsletter.</p><button class="btn" onclick="nlNew()">Create new newsletter</button><div class="card" style="margin-top:14px"><h2>Sent newsletters</h2><div class="scroll"><table><tr><th>Title</th><th>Sent</th><th>Recipients</th></tr>'+state.newsletters.map(function(n){return '<tr><td>'+esc(n.title)+'</td><td>'+n.date+'</td><td>'+n.count+'</td></tr>'}).join('')+'</table></div></div>'}
+function nlNew(){state.nl={title:'',body:'',layout:'single',tone:'blue',img:'',imgName:'',files:[],recips:'all',levels:{bronze:true,silver:true,gold:true,platinum:true}};go('nl-edit')}
+function nlImg(el){var f=el.files[0];if(!f)return;state.nl.imgName=f.name;var r=new FileReader();r.onload=function(){state.nl.img=r.result;$('#imn').textContent=f.name};r.readAsDataURL(f)}
+function nlAtt(el){state.nl.files=Array.prototype.map.call(el.files,function(f){return f.name});$('#atn').textContent=state.nl.files.length?state.nl.files.join(', '):'None'}
+function pNlEdit(){if(!need('staff')||!state.nl)return '';var n=state.nl;
+ return stepbar(NLSTEPS,0)+'<h1>Newsletter editor</h1>'+(state.banner?'<div class="banner" role="alert">Add a title and content before saving.</div>':'')
+ +'<form onsubmit="return false" novalidate><div class="card"><div class="row">'+fld(n,'title','Newsletter title',null,{full:true})+fld(n,'body','Content (blank line starts a new paragraph)','textarea',{full:true})+'</div>'
+ +'<div class="row"><div><label for="layout">Layout</label><select id="layout" name="layout"><option value="single"'+(n.layout==='single'?' selected':'')+'>Single column</option><option value="two"'+(n.layout==='two'?' selected':'')+'>Two columns</option></select></div>'
+ +'<div><label for="tone">Header color</label><select id="tone" name="tone"><option value="blue"'+(n.tone==='blue'?' selected':'')+'>Winter blue</option><option value="red"'+(n.tone==='red'?' selected':'')+'>Alpine red</option></select></div></div>'
+ +'<div class="row" style="margin-top:14px"><div><label for="im">Header image</label><input id="im" type="file" accept="image/*" onchange="nlImg(this)"><p class="sans" style="font-size:13px;margin:4px 0">Chosen: <span id="imn">'+esc(n.imgName||'None')+'</span></p></div>'
+ +'<div><label for="at">Attachments</label><input id="at" type="file" multiple onchange="nlAtt(this)"><p class="sans" style="font-size:13px;margin:4px 0">Chosen: <span id="atn">'+esc(n.files.length?n.files.join(', '):'None')+'</span></p></div></div></div>'
+ +'<button class="btn" onclick="nlSave()">Save draft and preview</button><button class="btn alt" onclick="go(\'nl-list\')">Cancel</button></form>'}
+function nlSave(){var n=state.nl;collect(n);var e={};if(!n.title.trim())e.title='Enter a title';if(!n.body.trim())e.body='Add newsletter content';
+ state.errors=e;if(Object.keys(e).length){state.banner=true;render();return}go('nl-preview')}
+function nlPreview(n){return '<div class="nlprev '+(n.layout==='two'?'two':'')+'"><div class="hd" style="background:'+(n.tone==='red'?'#c62f3b':'#1e5aa8')+'">'+esc(n.title)+'</div><div class="bd">'+(n.img?'<img src="'+n.img+'" alt="">':'')+'<div class="txt">'+n.body.split(/\n\s*\n/).map(function(p){return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'}).join('')+'</div>'+(n.files.length?'<p style="font:13px Trebuchet MS,sans-serif;border-top:1px solid #cfdcea;padding-top:8px">Attachments: '+esc(n.files.join(', '))+'</p>':'')+'</div></div>'}
+function pNlPreview(){if(!need('staff')||!state.nl||!state.nl.title)return '';return stepbar(NLSTEPS,1)+'<h1>Preview</h1><p><span class="pill">Draft saved</span></p>'+nlPreview(state.nl)+'<p style="margin-top:18px"><button class="btn" onclick="go(\'nl-dist\')">Distribute newsletter</button><button class="btn alt" onclick="go(\'nl-edit\')">Keep editing</button></p>'}
+function nlCount(){var n=state.nl;if(n.recips==='all')return 105;return TIERS.reduce(function(s,t){return s+(n.levels[t.id]?COUNTS[t.id]:0)},0)}
+function nlRecips(r){state.nl.recips=r;var c=document.querySelectorAll('.lv');c.forEach(function(x){x.disabled=r==='all'});updCount()}
+function nlLv(id,v){state.nl.levels[id]=v;updCount()}
+function updCount(){$('#rc').textContent=nlCount();$('#re').textContent=''}
+function pNlDist(){if(!need('staff')||!state.nl)return '';var n=state.nl;
+ return stepbar(NLSTEPS,2)+'<h1>Choose recipients</h1><div class="card"><label class="chk"><input type="radio" name="rc" '+(n.recips==='all'?'checked':'')+' onchange="nlRecips(\'all\')"> All active members (105)</label><label class="chk"><input type="radio" name="rc" '+(n.recips==='levels'?'checked':'')+' onchange="nlRecips(\'levels\')"> Selected membership levels</label>'
+ +'<div style="margin-left:26px">'+TIERS.map(function(t){return '<label class="chk"><input type="checkbox" class="lv" '+(n.levels[t.id]?'checked':'')+(n.recips==='all'?' disabled':'')+' onchange="nlLv(\''+t.id+'\',this.checked)"> '+t.name+' ('+COUNTS[t.id]+')</label>'}).join('')+'</div>'
+ +'<p class="msg" id="re"></p><div class="summary"><div class="sans">Emails to send to registered addresses</div><div class="total" id="rc">'+nlCount()+'</div></div></div>'
+ +'<button class="btn red" onclick="nlSend()">Confirm and send</button><button class="btn alt" onclick="go(\'nl-preview\')">Back to preview</button>'}
+function nlSend(){var c=nlCount();if(!c){$('#re').textContent='Select at least one membership level';return}
+ var n=state.nl;n.sent={count:c,date:today(),to:n.recips==='all'?'All active members':TIERS.filter(function(t){return n.levels[t.id]}).map(function(t){return t.name}).join(', ')};
+ state.newsletters.unshift({title:n.title,date:n.sent.date,count:c});go('nl-done')}
+function pNlDone(){if(!need('staff')||!state.nl||!state.nl.sent)return '';var s=state.nl.sent;return stepbar(NLSTEPS,3)+'<div class="card ok"><h1>Newsletter sent</h1><p class="lead">“'+esc(state.nl.title)+'” was emailed to '+s.count+' members.</p><dl><dt>Sent</dt><dd>'+s.date+'</dd><dt>Recipients</dt><dd>'+esc(s.to)+'</dd></dl></div><button class="btn" onclick="go(\'nl-list\')">Back to newsletter management</button><p class="note">Post conditions shown: the newsletter is stored in the newsletter database (see Sent newsletters) and recipients can view it from their email at any time.</p>'}
+
+/* ---------- Use case 4: Staff Access Reports ---------- */
+function seed(str){var h=7;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))%100003;return function(){h=(h*48271)%2147483647;return h/2147483647}}
+function genReport(r){var days=Math.max(1,Math.round((new Date(r.to)-new Date(r.from))/864e5)+1),rnd=seed(r.type+r.from+r.to),k=days/30,n=function(a,b){return Math.max(1,Math.round((a+rnd()*(b-a))*k))};
+ var res={type:r.type,from:r.from,to:r.to,gen:today()};
+ if(r.type==='Membership'){var rows=TIERS.map(function(t){var nw=n(1,6),rn=n(1,5);return [t.name,nw,rn,money((nw+rn)*t.fee)]});
+  res.stats=[['New members',rows.reduce(function(s,x){return s+x[1]},0)],['Renewals',rows.reduce(function(s,x){return s+x[2]},0)],['Active members',105]];res.head=['Level','New','Renewed','Revenue'];res.rows=rows;res.chart=1}
+ else if(r.type==='Lobbying'){var iss=['Avalanche safety funding','Ski area land-use permits','Winter highway transportation','Seasonal workforce housing'],st=['Active','Active','Pending','Monitoring'];
+  var rows2=iss.map(function(x,i){return [x,st[i],n(2,9)]});res.stats=[['Bills tracked',n(6,12)],['Legislator meetings',n(3,8)],['Testimonies given',n(1,4)]];res.head=['Issue','Status','Activities'];res.rows=rows2;res.chart=2}
+ else{var rows3=OPPS.map(function(o){var a=n(1,7);return [o.name,a,Math.min(a,n(0,4))]});
+  var tot=rows3.reduce(function(s,x){return s+x[1]},0)+state.apps.length;res.stats=[['Applications received',tot],['Approved',rows3.reduce(function(s,x){return s+x[2]},0)],['Awaiting review',state.apps.length+n(0,3)]];res.head=['Opportunity','Applications','Approved'];res.rows=rows3;res.chart=1}
+ return res}
+function pReports(){if(!need('staff'))return '';var r=state.rep,res=r.result;
+ var h='<h1>Reports</h1><p class="lead">Select a report type and date range.</p><div class="card"><div class="row"><div><label for="type">Report type</label><select id="type" name="type">'+['Membership','Lobbying','Marketing'].map(function(t){return '<option'+(r.type===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select><p class="msg"></p></div>'+fld(r,'from','From','date')+fld(r,'to','To','date')+'</div><button class="btn" onclick="repGen()">Generate report</button></div>';
+ if(res){h+='<div class="card"><h2>'+res.type+' report</h2><p class="sans" style="color:var(--muted);margin-top:-6px">'+res.from+' to '+res.to+'</p><div class="grid" style="margin-bottom:16px">'+res.stats.map(function(s){return '<div class="stat">'+s[1]+'<span class="sans" style="font-size:13px;color:var(--muted)">'+s[0]+'</span></div>'}).join('').replace(/<div class="stat">(\d+)/g,'<div class="stat"><b>$1</b>')+'</div>'
+  +'<div class="scroll"><table><tr>'+res.head.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+res.rows.map(function(x){return '<tr>'+x.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'
+  +'<div style="margin-top:14px">'+res.rows.map(function(x){var v=+x[res.chart];return '<div class="bar-row"><span style="width:200px">'+x[0]+'</span><i style="width:'+Math.min(100,v*8)+'px"></i>'+v+'</div>'}).join('')+'</div>'
+  +'<p style="margin-top:14px"><button class="btn" onclick="repSave()">Save to my reports</button></p></div>'}
+ h+='<div class="card"><h2>Saved reports</h2>'+(state.saved.length?'<div class="scroll"><table><tr><th>Report</th><th>Range</th><th>Saved</th><th></th></tr>'+state.saved.map(function(s,i){return '<tr><td>'+s.type+'</td><td>'+s.from+' to '+s.to+'</td><td>'+s.gen+'</td><td><button class="btn alt" style="margin:0;padding:5px 12px" onclick="state.rep.result=state.saved['+i+'];render()">View</button></td></tr>'}).join('')+'</table></div>':'<p style="color:var(--muted)">No saved reports yet. Generate one and select Save to my reports.</p>')+'</div>'
+ return h}
+function repGen(){var r=state.rep;collect(r);var e={};if(!r.from)e.from='Choose a start date';if(!r.to)e.to='Choose an end date';if(!e.from&&!e.to&&r.to<r.from)e.to='End date must be on or after the start date';
+ state.errors=e;if(Object.keys(e).length){render();return}r.result=genReport(r);render();var c=document.querySelectorAll('.card')[1];if(c)c.scrollIntoView({behavior:'smooth'})}
+function repSave(){var res=state.rep.result;if(!state.saved.some(function(s){return s===res}))state.saved.unshift(res);render()}
+
+var SID=0;
+function scene(o){o=o||{};var id='sg'+(SID++),c=o.ridge||['#b9d3ee','#8fb6e0'],
+ s='<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+(o.alt||'Snowy Colorado mountains')+'" style="display:block;width:100%;height:100%"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(o.s1||'#12305a')+'"/><stop offset="1" stop-color="'+(o.s2||'#4a86c8')+'"/></linearGradient></defs><rect width="800" height="400" fill="url(#'+id+')"/>';
+ if(o.night)for(var i=0;i<40;i++)s+='<circle cx="'+((i*97)%800)+'" cy="'+((i*53)%170)+'" r="'+(1+i%2*.6)+'" fill="#fff" opacity=".7"/>';
+ s+='<circle cx="'+(o.sx||640)+'" cy="'+(o.sy||85)+'" r="'+(o.night?22:30)+'" fill="'+(o.night?'#f4f8ff':'#ff6b78')+'"/>';
+ s+='<path d="M0 260 120 150 200 210 330 90 450 220 560 140 700 230 800 180V400H0Z" fill="'+c[0]+'"/>';
+ s+='<path d="M330 90 300 135 318 128 330 142 345 127 362 136ZM120 150 100 178 115 172 125 180 140 172ZM560 140 538 172 554 165 566 176 580 166Z" fill="#fff"/>';
+ s+='<path d="M0 320 150 220 260 290 420 190 560 300 700 230 800 290V400H0Z" fill="'+c[1]+'"/><path d="M420 190 392 232 410 224 422 238 438 224 452 234Z" fill="#fff"/>';
+ if(o.lift){s+='<path d="M70 250 620 150" stroke="#fff" stroke-width="2" opacity=".85"/>';[0.2,0.5,0.8].forEach(function(t){var x=70+550*t,y=250-100*t;s+='<path d="M'+x+' '+y+'V'+(y+4)+'" stroke="#fff" stroke-width="2"/><rect x="'+(x-8)+'" y="'+(y+4)+'" width="16" height="12" rx="2" fill="#c62f3b"/>'})}
+ s+='<path d="M0 365Q200 315 400 350T800 335V400H0Z" fill="#f4f9ff"/>';
+ [40,95,150,640,700,755,330,380].forEach(function(x,i){var h=44+(i*13)%30,y=372+(i%3)*6;s+='<path d="M'+x+' '+(y-h)+' '+(x-16)+' '+y+'H'+(x+16)+'Z" fill="#1b3a5e"/><path d="M'+x+' '+(y-h)+' '+(x-7)+' '+(y-h+16)+'H'+(x+7)+'Z" fill="#fff" opacity=".85"/>'});
+ return s+'</svg>'}
+var SC={adv:{night:true,s1:'#0c1f3d',s2:'#2e5c99'},ev:{s1:'#1b4f8f',s2:'#8cc0ee',ridge:['#dcebf9','#b5d3ef'],lift:true},mk:{s1:'#8a1f2b',s2:'#f08c8c',ridge:['#d6e4f3','#a9c6e6'],sx:150}};
+var EVSC={Summit:{lift:true},Training:SC.ev,Social:SC.mk,Advocacy:SC.adv,Expo:{s1:'#2a2f6e',s2:'#7aa3e0',lift:true,sx:200}};
+var EVENTS=[
+ {id:'e1',m:'DEC',d:'10',when:'Thursday, December 10, 2026',title:'Avalanche safety refresher',cat:'Training',loc:'Silverthorne, CO',desc:'A hands-on morning of beacon practice, rescue scenarios, and updated backcountry guidance for guides, patrol, and instructors.',mem:'$45',non:'$75',spots:'18 spots left'},
+ {id:'e2',m:'DEC',d:'18',when:'Friday, December 18, 2026',title:'Season opening mixer',cat:'Social',loc:'Denver, CO',desc:'Kick off the season with members from across the state. Light appetizers, a short state-of-the-season update, and a prize drawing.',mem:'Free',non:'$25',spots:'60 spots left'},
+ {id:'e3',m:'JAN',d:'21',when:'Thursday, January 21, 2027',title:'Legislative day at the Capitol',cat:'Advocacy',loc:'Denver, CO',desc:'Meet with lawmakers alongside association staff. Includes a policy briefing, talking points, and a group lunch.',mem:'Free',non:'Members only',spots:'40 spots left'},
+ {id:'e4',m:'FEB',d:'05',when:'February 5–6, 2027',title:'Resort operations summit',cat:'Summit',loc:'Vail, CO',desc:'Two days of sessions on lift operations, staffing, guest experience, and sustainability, with an evening reception.',mem:'$120',non:'$200',spots:'25 spots left'},
+ {id:'e5',m:'FEB',d:'24',when:'Wednesday, February 24, 2027',title:'Social media for ski businesses',cat:'Training',loc:'Online',desc:'A practical webinar on planning a winter content calendar, working with local creators, and measuring what works.',mem:'Free',non:'$30',spots:'Open'},
+ {id:'e6',m:'MAR',d:'13',when:'Saturday, March 13, 2027',title:'Spring slush cup fundraiser',cat:'Social',loc:'Winter Park, CO',desc:'Costume skim contest, live music, and a barbecue. Proceeds support youth snow-safety scholarships.',mem:'$35',non:'$50',spots:'120 spots left'},
+ {id:'e7',m:'APR',d:'08',when:'April 8–10, 2027',title:'Colorado Winter Expo',cat:'Expo',loc:'Denver, CO',desc:'The association’s annual trade show: gear, resorts, clubs, and outfitters under one roof, plus a shared member booth.',mem:'Free',non:'$15',spots:'Open'},
+ {id:'e8',m:'MAY',d:'14',when:'Friday, May 14, 2027',title:'Annual member meeting',cat:'Summit',loc:'Denver and online',desc:'Vote on the board slate, review the year’s results, and set priorities for next season. Attend in person or online.',mem:'Free',non:'Members only',spots:'Open'}];
+var QUOTES=[['Being part of the association gave our small outfitter a seat at tables we could never reach alone.','Jordan Lee, Aspen Ridge Outfitters'],['The shared marketing program doubled our guide listing traffic in one season.','Priya Nandakumar, Front Range Ski Club']];
+function pHome(){
+ return '<section class="heroimg"><div class="sc">'+scene({lift:true})+'</div><div class="overlay"><h1>Colorado’s winter sports community, stronger together.</h1><p>The Colorado Winter Sports Association (CWSA) connects resorts, clubs, outfitters, and advocates to protect the sport and grow the season.</p><p><button class="btn red" onclick="go(\'membership\')">Become a member</button><button class="btn ghost" onclick="go(\'events\')">See upcoming events</button></p></div></section>'
+ +'<div class="stats"><div class="stat"><b>105</b>member organizations</div><div class="stat"><b>28</b>ski areas represented</div><div class="stat"><b>1982</b>year founded</div><div class="stat"><b>12</b>legislative priorities this session</div></div>'
+ +'<h2 class="sec">What we do</h2><div class="grid">'
+ +'<div class="fcard"><div class="cimg">'+scene(SC.adv)+'</div><h3>A united voice at the Capitol</h3><p>We bring members’ concerns on avalanche safety funding, land use, and winter transportation to Colorado lawmakers.</p></div>'
+ +'<div class="fcard"><div class="cimg">'+scene(SC.ev)+'</div><h3>Events all season long</h3><p>Trainings, summits, social nights, and the annual Winter Expo, with member pricing on every one.</p><button class="btn alt" onclick="go(\'events\')">Browse events</button></div>'
+ +'<div class="fcard"><div class="cimg">'+scene(SC.mk)+'</div><h3>Shared marketing</h3><p>Reach more skiers and riders through association social posts, the season guide, and joint email features.</p><button class="btn alt" onclick="go(\'about\')">Learn about us</button></div></div>'
+ +'<h2 class="sec">Coming up</h2><div class="grid">'+EVENTS.slice(0,3).map(function(e){return '<button class="mini" onclick="state.evOpen=\''+e.id+'\';go(\'events\')"><div class="date"><b>'+e.d+'</b>'+e.m+'</div><div><b class="sans">'+e.title+'</b><div class="sans meta">'+e.loc+'</div></div></button>'}).join('')+'</div>'
+ +'<h2 class="sec">Hear from members</h2><div class="grid">'+QUOTES.map(function(q){return '<blockquote class="quote"><p>“'+q[0]+'”</p><cite>'+q[1]+'</cite></blockquote>'}).join('')+'</div>'
+ +'<div class="band"><div><h2>Ready to join the season?</h2><p>Four membership levels, from $150 a year.</p></div><div><button class="btn red" onclick="go(\'register\')">Become a member</button><button class="btn" onclick="go(\'membership\')">Compare levels</button></div></div>'
+ +'<p class="note">Prototype: start with <b>Become a member</b> (use case 1), or use <b>Log in</b> to reach the member flow (shared marketing) and the staff flows (newsletter and reports). Sample content and images are illustrative.</p>'}
+function evCard(e){var open=state.evOpen===e.id,reg=state.evReg[e.id],h='<article class="card evc"><div class="cimg" style="height:110px">'+scene(EVSC[e.cat])+'</div><div class="evb"><div class="date"><b>'+e.d+'</b>'+e.m+'</div><div><span class="pill">'+e.cat+'</span><h3>'+e.title+'</h3><p class="meta sans">'+e.when+'</p><p class="meta sans">'+e.loc+'</p></div></div>';
+ if(open){h+='<p style="margin:12px 0">'+e.desc+'</p><dl><dt>Member price</dt><dd>'+e.mem+'</dd><dt>Non-member</dt><dd>'+e.non+'</dd><dt>Availability</dt><dd>'+e.spots+'</dd></dl>';
+  if(reg)h+='<p class="sans" style="color:var(--ok);margin:12px 0 0"><b>You’re registered.</b> A confirmation was sent to '+esc(state.member.email)+'.</p>';
+  if(state.role==='staff')h+='<p class="meta sans" style="margin-top:12px">Members register for events from their account.</p>'}
+ h+='<p style="margin:12px 0 0">';
+ if(open&&state.role!=='staff')h+='<button class="btn'+(reg?' alt':'')+'" onclick="evRegister(\''+e.id+'\')">'+(reg?'Cancel registration':(state.role==='member'?'Register':'Log in to register'))+'</button>';
+ return h+'<button class="btn alt" onclick="state.evOpen='+(open?'null':'\''+e.id+'\'')+';render()">'+(open?'Hide details':'View details')+'</button></p></article>'}
+function evRegister(id){if(state.role!=='member'){go('login');return}state.evReg[id]=!state.evReg[id];render()}
+function pEvents(){var cats=['All','Summit','Training','Social','Advocacy','Expo'],list=EVENTS.filter(function(e){return state.evFilter==='All'||e.cat===state.evFilter});
+ return '<h1>Events</h1><p class="lead">Summits, trainings, and gatherings across Colorado’s winter season. Members get reduced pricing.</p><div class="chips" role="group" aria-label="Filter events">'+cats.map(function(c){return '<button class="chip'+(state.evFilter===c?' on':'')+'" aria-pressed="'+(state.evFilter===c)+'" onclick="state.evFilter=\''+c+'\';render()">'+c+'</button>'}).join('')+'</div><div class="grid2">'+list.map(evCard).join('')+'</div>'}
+function pAbout(){var team=[['MA','Maria Alvarez','Executive director'],['TB','Tom Brennan','Policy director'],['PS','Priya Shah','Marketing and communications'],['DW','Dale Whitaker','Board chair']];
+ return '<section class="heroimg" style="min-height:260px"><div class="sc">'+scene(SC.adv)+'</div><div class="overlay"><h1>About the association</h1><p>A member-led, non-profit organization working for Colorado’s winter sports community since 1982.</p></div></section>'
+ +'<div class="grid"><div class="card"><h2>Our mission</h2><p>To protect access to winter sports, support the businesses and clubs that make them possible, and welcome the next generation to the mountains.</p></div><div class="card"><h2>What we value</h2><p><b>Safety</b> first on and off the slopes. <b>Access</b> for people of every background. <b>Stewardship</b> of the mountains we share.</p></div></div>'
+ +'<h2 class="sec">Our story</h2><ul class="tl"><li><b>1982</b><br>A group of ski club leaders founds the association in Denver.</li><li><b>1994</b><br>The first legislative day brings members to the Capitol.</li><li><b>2008</b><br>The first Colorado Winter Expo opens to the public.</li><li><b>2019</b><br>Shared marketing launches for members.</li><li><b>2026</b><br>Online membership registration goes live.</li></ul>'
+ +'<h2 class="sec">Leadership</h2><div class="grid">'+team.map(function(t){return '<div class="card" style="margin:0"><div class="avatar" aria-hidden="true">'+t[0]+'</div><b class="sans">'+t[1]+'</b><div class="meta sans">'+t[2]+'</div></div>'}).join('')+'</div>'
+ +'<h2 class="sec">Contact</h2><div class="card"><dl><dt>Address</dt><dd>1200 Summit Way, Suite 300, Denver, CO 80202</dd><dt>Email</dt><dd>hello@cwsa.example</dd><dt>Phone</dt><dd>(303) 555-0142</dd><dt>Office hours</dt><dd>Monday to Friday, 9 a.m. to 5 p.m.</dd></dl></div>'
+ +'<div class="band"><div><h2>Join the community</h2><p>Members shape our priorities and share in the benefits.</p></div><div><button class="btn red" onclick="go(\'register\')">Become a member</button></div></div>'}
+/* ---------- Login (simulated authentication) ---------- */
+function pLogin(){return '<h1>Log in</h1><p class="lead">Choose how you’re signing in.</p><div class="grid"><div class="card"><h2>Member</h2><p>Manage your account and apply for shared marketing.</p><button class="btn" onclick="loginStart(\'member\')">Log in as a member</button><p style="margin:6px 0 0" class="sans"><span style="color:var(--muted);font-size:14px">New here?</span> <button class="lnk" onclick="go(\'register\')">Become a member</button></p></div><div class="card"><h2>CWSA staff</h2><p>Manage newsletters and view reports.</p><button class="btn red" onclick="loginStart(\'staff\')">Log in as staff</button></div></div>'}
+function loginStart(r){state.loginRole=r;state.auth=null;state.lf={};state.loginNote='';go('login-form')}
+function pLoginForm(){var r=state.loginRole||'member',m=r==='member',busy=state.auth,lf=state.lf||{},d=busy?' disabled':'';
+ return '<div class="card authcard"><h1 style="font-size:28px">'+(m?'Member':'Staff')+' log in</h1><p style="color:var(--muted);margin-top:0">'+(m?'Sign in to your Colorado Winter Sports Association account.':'Sign in to the staff portal.')+'</p>'
+ +'<form onsubmit="doLogin();return false" novalidate><label for="u">Username</label><input id="u" name="u" autocomplete="username" value="'+esc(lf.u)+'"'+d+'><p class="msg"></p>'
+ +'<label for="p">Password</label><input id="p" name="p" type="password" autocomplete="current-password" value="'+esc(lf.p)+'"'+d+'><p class="msg"></p>'
+ +'<label class="chk"><input type="checkbox"'+d+'> Keep me signed in</label>'
+ +'<p style="margin:14px 0"><button class="btn" type="submit" style="width:100%;margin:0"'+d+'>Log in</button></p>'
+ +'<p class="sans" role="status" style="min-height:24px;margin:0 0 8px">'+(busy?'<span class="spin"></span>'+busy:'')+(state.loginNote&&!busy?'<span style="color:var(--muted);font-size:14px">'+state.loginNote+'</span>':'')+'</p>'
+ +'<p class="sans" style="font-size:14px;margin:0"><button type="button" class="lnk" onclick="state.loginNote=\'Password reset is outside this prototype.\';render()"'+d+'>Forgot your password?</button></p></form>'
+ +(m?'<hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><p class="sans" style="margin:0 0 8px">New to the association?</p><button class="btn alt" style="margin:0" onclick="go(\'register\')">Become a member</button><p class="sans" style="font-size:14px;margin:14px 0 0">Staff? <button class="lnk" onclick="loginStart(\'staff\')">Log in here</button></p>'
+   :'<p class="sans" style="font-size:14px;margin:18px 0 0">Not staff? <button class="lnk" onclick="loginStart(\'member\')">Member log in</button></p>')
+ +'<p class="note" style="margin-top:18px">Prototype: any username and password works, including blank fields.</p></div>'}
+function doLogin(){var lf=state.lf=state.lf||{};collect(lf);var r=state.loginRole;
+ state.auth='Checking your credentials…';render();
+ setTimeout(function(){if(state.page!=='login-form')return;state.auth='Signing you in…';render()},900);
+ setTimeout(function(){if(state.page!=='login-form')return;state.auth=null;
+  if(r==='staff'){state.role='staff';go('staff')}else{if(!state.member)state.member={org:'Aspen Ridge Outfitters',otype:'Outfitter or guide service',contact:'Jordan Lee',email:'jordan@aspenridge.example',user:(lf.u||'').trim()||'aspenridge',tier:TIERS[2],last4:'4242',id:'CWSA-20417',date:'November 3, 2026'};state.role='member';go('account')}},1900)}
+function resetProto(){state={page:'home',role:null,tier:null,member:null,form:{},errors:{},banner:false,apps:[],sm:null,newsletters:state.newsletters,nl:null,saved:[],rep:state.rep,lf:{},evFilter:'All',evOpen:null,evReg:{}};go('home')}
+
+/* ---------- Legislative advocacy & Update membership ---------- */
+var LV={bronze:1,silver:2,gold:3,platinum:4};
+var PRI=[{id:'p1',title:'Increase state avalanche forecasting funding',desc:'Support a larger appropriation for the state avalanche information center to expand forecast zones and staffing.',base:[41,22,9,3]},
+ {id:'p2',title:'Streamline ski area land-use permits',desc:'Advocate for faster, more predictable review of ski area improvement and expansion permits.',base:[28,31,12,4]},
+ {id:'p3',title:'Improve winter highway transportation',desc:'Push for I-70 corridor winter operations, shuttle funding, and traction-law enforcement improvements.',base:[36,25,10,2]},
+ {id:'p4',title:'Seasonal workforce housing incentives',desc:'Back tax and zoning incentives that help resorts house seasonal staff near mountain communities.',base:[44,20,8,3]}];
+var CH=['High priority','Medium priority','Low priority','Do not pursue'];
+var UPD=[['Nov 18, 2026','Committee meets to review member concerns','The Legislative Committee meets on December 3 to shape the session agenda.'],['Nov 2, 2026','Avalanche funding bill gets a hearing date','Staff will testify in January on behalf of members.'],['Oct 20, 2026','Priority voting is open','Members at Silver level and above can vote on session priorities through December 15.']];
+var KINDS={concern:{name:'Policy concern',min:1,desc:'Tell the Legislative Committee about an issue affecting your organization.',body:'Describe the concern',extra:'What outcome would you like to see?'},proposal:{name:'Legislative proposal',min:3,desc:'Propose new legislation or a change to existing law.',body:'Describe the proposal',extra:'Proposed bill language or outline'}};
+var LASTEPS=['Choose action','Submit','Confirmation'],UMSTEPS=['Choose level','Review','Confirmation'];
+function lvl(){return LV[state.member.tier.id]}
+function minName(n){return TIERS[n-1].name}
+function laInit(){state.la=state.la||{subs:[],votes:{}}}
+function pLaHome(){if(!need('member'))return '';laInit();var m=state.member,L=lvl(),la=state.la;
+ var h='<h1>Legislative advocacy</h1><p class="lead">Help shape the association’s agenda at the Colorado Capitol. What you can do depends on your membership level.</p>'
+ +'<div class="card"><p class="sans" style="margin:0 0 8px"><b>Your level:</b> <span class="pill">'+m.tier.name+'</span></p><ul class="sans" style="margin:0;padding-left:18px;font-size:14px">'
+ +[['View updates and submit policy concerns',1],['Vote on legislative priorities',2,'Silver and above'],['Propose legislation',3,'Gold and Platinum']].map(function(x){return '<li>'+x[0]+' '+(L>=x[1]?'<b style="color:var(--ok)">(included)</b>':'<span style="color:var(--muted)">('+(x[2]||'all levels')+')</span>')+'</li>'}).join('')+'</ul></div>'
+ +'<h2 class="sec">Active legislative priorities</h2><p class="meta sans" style="margin-top:-6px">Voting is open through December 15, 2026.</p><div class="grid2">'
+ +PRI.map(function(p){var v=la.votes[p.id];return '<div class="card" style="margin:0"><span class="pill">Open for voting</span><h3 style="margin:8px 0">'+p.title+'</h3><p style="margin:0 0 10px;color:var(--muted);font-size:15px">'+p.desc+'</p>'
+  +(v?'<p class="sans" style="color:var(--ok);margin:0"><b>Your vote:</b> '+v+'</p>':(L>=2?'<button class="btn" onclick="laVote(\''+p.id+'\')">Vote</button>':'<p class="sans meta" style="margin:0">Voting is available at Silver level and above. <button class="lnk" onclick="umStart()">Update membership</button></p>'))+'</div>'}).join('')+'</div>'
+ +'<h2 class="sec">Submit to the Legislative Committee</h2><div class="grid">'
+ +Object.keys(KINDS).map(function(k){var K=KINDS[k];return '<div class="card" style="margin:0"><h3 style="margin:0 0 6px">'+K.name+'</h3><p style="margin:0 0 10px;color:var(--muted);font-size:15px">'+K.desc+'</p>'+(L>=K.min?'<button class="btn" onclick="laSub(\''+k+'\')">Start</button>':'<p class="sans meta" style="margin:0">Available to '+(K.min===3?'Gold and Platinum':minName(K.min)+' and above')+' members. <button class="lnk" onclick="umStart()">Update membership</button></p>')+'</div>'}).join('')+'</div>'
+ +'<h2 class="sec">Advocacy updates</h2><div class="card">'+UPD.map(function(u){return '<p style="margin:0 0 12px"><span class="sans meta">'+u[0]+'</span><br><b class="sans">'+u[1]+'</b><br>'+u[2]+'</p>'}).join('')+'</div>'
+ +'<h2 class="sec">My submissions</h2><div class="card">'+((la.subs.length||Object.keys(la.votes).length)?'<div class="scroll"><table><tr><th>Reference</th><th>Type</th><th>Title</th><th>Status</th></tr>'+la.subs.map(function(s){return '<tr><td>'+s.ref+'</td><td>'+s.type+'</td><td>'+esc(s.title)+'</td><td><span class="pill">Awaiting committee review</span></td></tr>'}).join('')+PRI.filter(function(p){return la.votes[p.id]}).map(function(p){return '<tr><td>Vote</td><td>Priority vote</td><td>'+p.title+' ('+la.votes[p.id]+')</td><td><span class="pill">Recorded</span></td></tr>'}).join('')+'</table></div>':'<p style="color:var(--muted);margin:0">Nothing submitted yet.</p>')+'</div>'
+ +'<button class="btn alt" onclick="go(\'account\')">Back to my account</button>';return h}
+function laVote(id){if(lvl()<2)return;state.laCur={mode:'vote',id:id};state.laf={choice:'',comment:''};go('la-vote')}
+function laSub(k){if(lvl()<KINDS[k].min)return;state.laCur={mode:'sub',kind:k};state.laf={title:'',area:'',body:'',extra:''};state.laFiles=[];go('la-sub')}
+function pLaVote(){if(!need('member')||!state.laCur||state.laCur.mode!=='vote')return '';var p=PRI.filter(function(x){return x.id===state.laCur.id})[0],f=state.laf;
+ return stepbar(LASTEPS,1)+'<h1>Vote on a priority</h1><div class="card"><h2>'+p.title+'</h2><p style="margin-bottom:0">'+p.desc+'</p></div><form onsubmit="return false" novalidate><div class="card"><h2>How important is this to your organization?</h2>'
+ +CH.map(function(c){return '<label class="chk"><input type="radio" name="ch" value="'+c+'" '+(f.choice===c?'checked':'')+' onchange="state.laf.choice=this.value;$(\'#le\').textContent=\'\'"> '+c+'</label>'}).join('')+'<p class="msg" id="le"></p>'+fld(f,'comment','Comment for the committee (optional)','textarea')+'</div>'
+ +'<button class="btn" onclick="laVoteSubmit()">Submit vote</button><button class="btn alt" onclick="go(\'la-home\')">Cancel</button></form>'}
+function laVoteSubmit(){var f=state.laf;collect(f);if(!f.choice){$('#le').textContent='Select an option to cast your vote';return}
+ var p=PRI.filter(function(x){return x.id===state.laCur.id})[0];state.la.votes[p.id]=f.choice;
+ state.laDone={ref:'LV-'+(3000+Math.floor(Math.random()*6000)),what:'Your vote on “'+p.title+'” ('+f.choice+')',kind:'vote',date:today()};go('la-done')}
+function laFile(el){state.laFiles=Array.prototype.map.call(el.files,function(f){return f.name});$('#lfl').textContent=state.laFiles.length?state.laFiles.join(', '):'None'}
+function pLaSub(){if(!need('member')||!state.laCur||state.laCur.mode!=='sub')return '';var K=KINDS[state.laCur.kind],f=state.laf,areas=['Safety','Land use and permits','Transportation','Workforce and housing','Taxes and fees','Other'];
+ return stepbar(LASTEPS,1)+'<h1>'+K.name+'</h1>'+(state.banner?'<div class="banner" role="alert">Some required fields are missing. Fix the highlighted fields and submit again.</div>':'')
+ +'<form onsubmit="return false" novalidate><div class="card"><div class="row">'+fld(f,'title','Title')
+ +'<div><label for="area">Issue area</label><select id="area" name="area" class="'+(state.errors.area?'bad':'')+'"><option value="">Select an area</option>'+areas.map(function(a){return '<option'+(f.area===a?' selected':'')+'>'+a+'</option>'}).join('')+'</select><p class="msg">'+(state.errors.area||'')+'</p></div>'
+ +fld(f,'body',K.body,'textarea',{full:true})+fld(f,'extra',K.extra,'textarea',{full:true})+'</div><label for="lf">Supporting files (optional)</label><input id="lf" type="file" multiple onchange="laFile(this)"><p class="sans" style="font-size:13px;margin:4px 0">Chosen: <span id="lfl">'+esc(state.laFiles.length?state.laFiles.join(', '):'None')+'</span></p></div>'
+ +'<button class="btn" onclick="laSubSubmit()">Submit</button><button class="btn alt" onclick="go(\'la-home\')">Cancel</button></form>'}
+function laSubSubmit(){var f=state.laf;collect(f);var e={};if(!f.title.trim())e.title='Enter a title';if(!f.area)e.area='Select an issue area';
+ if(f.body.trim().length<30)e.body='Please give at least 30 characters of detail';if(!f.extra.trim())e.extra='This field is required';
+ state.errors=e;if(Object.keys(e).length){state.banner=true;render();var b=document.querySelector('.bad');if(b)b.focus();return}
+ var K=KINDS[state.laCur.kind],ref='LS-'+(3000+Math.floor(Math.random()*6000));
+ state.la.subs.push({ref:ref,type:K.name,title:f.title,area:f.area,org:state.member.org,tier:state.member.tier.name,date:today()});
+ state.laDone={ref:ref,what:K.name+': “'+f.title+'”',kind:'sub',date:today()};go('la-done')}
+function pLaDone(){if(!need('member')||!state.laDone)return '';var d=state.laDone;
+ return stepbar(LASTEPS,2)+'<div class="card ok"><h1>'+(d.kind==='vote'?'Vote recorded':'Submission received')+'</h1><p class="lead">'+d.what+' has been recorded.</p><dl><dt>Reference</dt><dd>'+d.ref+'</dd><dt>Date</dt><dd>'+d.date+'</dd></dl>'
+ +(d.kind==='sub'?'<p style="margin-bottom:0">It’s stored for the Legislative Committee, which decides which issues the association prioritizes.</p>':'<p style="margin-bottom:0">Your vote will be included in the aggregated results the committee reviews.</p>')+'</div>'
+ +'<p class="sans meta">Updates on advocacy efforts will appear in the monthly member newsletter.</p><button class="btn" onclick="go(\'la-home\')">Back to legislative advocacy</button>'}
+function pLaAdmin(){if(!need('staff'))return '';laInit();var la=state.la;
+ return '<h1>Legislative review</h1><p class="lead">Aggregated member votes and submitted concerns for the Legislative Committee.</p><h2 class="sec">Priority voting results</h2><div class="grid2">'
+ +PRI.map(function(p){var c=p.base.slice(),mine=la.votes[p.id];if(mine)c[CH.indexOf(mine)]++;var tot=c.reduce(function(a,b){return a+b},0);return '<div class="card" style="margin:0"><h3 style="margin:0 0 8px;font-size:17px">'+p.title+'</h3>'+CH.map(function(n,i){return '<div class="bar-row"><span style="width:120px">'+n+'</span><i style="width:'+Math.round(c[i]/tot*150)+'px"></i>'+c[i]+'</div>'}).join('')+'<p class="meta sans" style="margin:8px 0 0">'+tot+' votes</p></div>'}).join('')+'</div>'
+ +'<h2 class="sec">Member submissions</h2><div class="card">'+(la.subs.length?'<div class="scroll"><table><tr><th>Ref</th><th>Type</th><th>Title</th><th>Area</th><th>Member</th><th>Level</th></tr>'+la.subs.map(function(s){return '<tr><td>'+s.ref+'</td><td>'+s.type+'</td><td>'+esc(s.title)+'</td><td>'+s.area+'</td><td>'+esc(s.org)+'</td><td>'+s.tier+'</td></tr>'}).join('')+'</table></div>':'<p style="color:var(--muted);margin:0">No submissions yet. Log in as a member and submit one to see it here.</p>')+'</div><button class="btn alt" onclick="go(\'staff\')">Back to dashboard</button>'}
+
+function umStart(){state.um={sel:null};go('um-pick')}
+function umDue(t){return Math.max(0,t.fee-state.member.tier.fee)}
+function umSel(){return TIERS.filter(function(x){return x.id===state.um.sel})[0]}
+function umSummary(){if(!state.um.sel)return '';var t=umSel();if(t.id===state.member.tier.id)return '<p class="sans meta">That’s your current level.</p>';var d=umDue(t);
+ return '<div class="card" style="margin-top:14px"><h2>'+t.name+' selected</h2><dl><dt>New annual fee</dt><dd>'+money(t.fee)+'</dd><dt>Additional payment now</dt><dd>'+(d?money(d):'None')+'</dd></dl><p style="margin-bottom:0">Benefits: '+t.perks.join('; ')+'.</p></div>'}
+function pUmPick(){if(!need('member')||!state.um)return '';var cur=state.member.tier,sel=state.um.sel;
+ return stepbar(UMSTEPS,0)+'<h1>Update membership</h1><p class="lead">Your current level is <b>'+cur.name+'</b> ('+money(cur.fee)+' per year). Select the level you want.</p><div class="grid">'
+ +TIERS.map(function(t){return '<button type="button" class="tier '+t.id+' pick'+(sel===t.id?' sel':'')+'" aria-pressed="'+(sel===t.id)+'" onclick="state.um.sel=\''+t.id+'\';state.errors={};render()"><h3>'+t.name+(t.id===cur.id?' <span class="pill">Current</span>':'')+'</h3><div class="fee">'+money(t.fee)+' <small>per year</small></div><ul>'+t.perks.map(function(p){return '<li>'+p+'</li>'}).join('')+'</ul></button>'}).join('')+'</div>'
+ +'<p class="msg" style="margin-top:10px">'+(state.errors.sel||'')+'</p>'+umSummary()+'<p style="margin-top:14px"><button class="btn" onclick="umNext()">Review change</button><button class="btn alt" onclick="go(\'account\')">Cancel</button></p>'}
+function umNext(){var e={};if(!state.um.sel||state.um.sel===state.member.tier.id)e.sel='Select a different membership level';state.errors=e;if(e.sel){render();return}go('um-review')}
+function pUmReview(){if(!need('member')||!state.um||!state.um.sel)return '';var m=state.member,t=umSel(),d=umDue(t);
+ return stepbar(UMSTEPS,1)+'<h1>Review your change</h1><div class="card"><dl><dt>Current level</dt><dd>'+m.tier.name+' ('+money(m.tier.fee)+' per year)</dd><dt>New level</dt><dd>'+t.name+' ('+money(t.fee)+' per year)</dd><dt>Payment due now</dt><dd>'+(d?money(d)+' on card ending '+m.last4:'None')+'</dd></dl><p style="margin:14px 0 0">New benefits: '+t.perks.join('; ')+'.</p></div>'
+ +(d===0?'<p class="sans meta">Moving to a lower level has no charge, and your previous level is replaced right away.</p>':'')+'<button class="btn" onclick="umConfirm()">Confirm change</button><button class="btn alt" onclick="go(\'um-pick\')">Back</button>'}
+function umConfirm(){var t=umSel(),m=state.member;state.um.prev=m.tier;state.um.paid=umDue(t);state.um.date=today();m.tier=t;go('um-done')}
+function pUmDone(){if(!need('member')||!state.um||!state.um.prev)return '';var u=state.um,m=state.member;
+ return stepbar(UMSTEPS,2)+'<div class="card ok"><h1>Membership updated</h1><p class="lead">Your account now shows the '+m.tier.name+' level.</p><dl><dt>Previous level</dt><dd>'+u.prev.name+'</dd><dt>New level</dt><dd>'+m.tier.name+'</dd><dt>Annual fee</dt><dd>'+money(m.tier.fee)+'</dd><dt>Charged today</dt><dd>'+(u.paid?money(u.paid)+' (card ending '+m.last4+')':'Nothing')+'</dd></dl></div>'
+ +'<div class="card"><h2>Confirmation email sent to '+esc(m.email)+'</h2><div class="email"><b>Subject:</b> Your membership change is confirmed<br><br>Hi '+esc(m.contact)+',<br>Your membership moved from '+u.prev.name+' to '+m.tier.name+' on '+u.date+'. Your new benefits are active now.<br><br>Colorado Winter Sports Association</div></div><button class="btn" onclick="go(\'account\')">Back to my account</button>'}
+
+/* ---------- Stubs & router ---------- */
+function pStub(t){return '<h1>'+t+'</h1><p class="lead">This page is outside the scope of the four use cases in this prototype.</p>'}
+var PAGES={home:pHome,membership:pMembership,register:pRegister,login:pLogin,'la-home':pLaHome,'la-vote':pLaVote,'la-sub':pLaSub,'la-done':pLaDone,'la-admin':pLaAdmin,'um-pick':pUmPick,'um-review':pUmReview,'um-done':pUmDone,'login-form':pLoginForm,account:pAccount,confirm:function(){return state.member?pConfirm():pHome()},
+ 'sm-list':pSmList,'sm-apply':pSmApply,'sm-review':pSmReview,'sm-done':pSmDone,staff:pStaff,'nl-list':pNlList,'nl-edit':pNlEdit,'nl-preview':pNlPreview,'nl-dist':pNlDist,'nl-done':pNlDone,reports:pReports,
+ events:pEvents,about:pAbout};
+function render(){renderNav();$('#app').innerHTML=(PAGES[state.page]||pHome)()}
+render();
+</script>
+</body>
+</html>
